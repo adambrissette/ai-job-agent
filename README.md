@@ -111,7 +111,7 @@ Everything is saved in a folder on your computer called **`job-agent`** (in your
   Click **Pick: tailor this** or **Skip**.
 - **Picked:** once Claude has tailored a job, **View resume and answers** and **Resume PDF** appear.
   Apply on the company's site, then click **Mark applied**.
-- **Applied / Interviewing / Skipped:** track every application, newest first.
+- **Applied / Interviewing / Rejected / closed / Skipped:** track every application, newest first.
 
 ## Good to know (full edition)
 

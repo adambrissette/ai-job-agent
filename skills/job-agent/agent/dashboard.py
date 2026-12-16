@@ -223,7 +223,7 @@ pre{white-space:pre-wrap;background:var(--grey);padding:12px;border-radius:8px;m
 <main id="list"></main>
 <script>
 {
-const TABS=[["changes","Daily changes"],["new","To review"],["picked","Picked (to tailor)"],["applied","Applied"],["interview","Interviewing"],["skipped","Skipped"]];
+const TABS=[["changes","Daily changes"],["new","To review"],["picked","Picked (to tailor)"],["applied","Applied"],["interview","Interviewing"],["rejected","Rejected / closed"],["skipped","Skipped"]];
 let AREAS=["All"],NEAR="",HUB="";
 let jobs=[],runs=[],rules={},tab="new",areaF="All";
 const $=id=>document.getElementById(id);
@@ -235,7 +235,7 @@ function visible(){
   return jobs.filter(j=>j.status===tab&&(areaF==="All"||areaKey(areaOf(j))===areaF)
     &&(low||tab!=="new"||j.screen.verdict!=="skip")
     &&(!q||(j.company+" "+j.title).toLowerCase().includes(q)))
-    .sort((a,b)=>["applied","interview","skipped"].includes(tab)
+    .sort((a,b)=>["applied","interview","rejected","skipped"].includes(tab)
       ? String(b.decided_at).localeCompare(String(a.decided_at))       // most recent first
       : b.screen.fit-a.screen.fit||String(b.posted).localeCompare(String(a.posted)));
 }
@@ -243,7 +243,7 @@ function pillClass(a){return (NEAR&&a===NEAR)||(HUB&&a.startsWith(HUB))?"near":a
 function companyNote(j){
   // How many times you've applied to this company recently, and whether it caps applications
   const r=rules[j.company]||{},win=(r.window_days||60)*864e5,now=Date.now();
-  const mine=jobs.filter(x=>x.company===j.company&&["applied","interview"].includes(x.status)&&x.decided_at&&now-new Date(x.decided_at)<win);
+  const mine=jobs.filter(x=>x.company===j.company&&["applied","interview","rejected"].includes(x.status)&&x.decided_at&&now-new Date(x.decided_at)<win);
   if(!mine.length||(j.status==="applied"&&mine.length<2&&!r.max))return "";
   const n=mine.length,at=r.max&&n>=r.max;
   let txt=`You've applied to ${n} ${esc(j.company)} role${n>1?"s":""} in the last ${r.window_days||60} days.`;
@@ -258,12 +258,14 @@ function card(j){
   let acts="";
   if(j.status==="new")acts=b("picked","Pick: tailor this",1)+b("skipped","Skip");
   else if(j.status==="picked")acts=(j.tailored?`<button class="act" data-view="${esc(j.id)}" type="button">View resume and answers</button><a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="/files/${esc(j.file)}" target="_blank">Resume PDF</a>`:`<span class="st" style="margin:0">Not tailored yet. Ask Claude: \"tailor my picked jobs\", then click Refresh.</span>`)+b("applied","Mark applied",1)+b("new","Undo");
-  else if(j.status==="applied")acts=b("interview","Got an interview",1)+b("skipped","Rejected / closed")+b("picked","Undo");
+  else if(j.status==="applied")acts=b("interview","Got an interview",1)+b("rejected","Rejected / closed")+b("picked","Undo");
+  else if(j.status==="interview")acts=b("rejected","Rejected / closed")+b("applied","Back to Applied");
+  else if(j.status==="rejected")acts=b("applied","Move back to Applied")+b("interview","Move to Interviewing");
   else acts=b("new","Move back to review");
   return `<article class="card"><div class="fit ${cls}"><b>${f}</b><span>fit</span></div>
   <div class="top"><h2>${isNew(j)?'<span class="pill new">New</span> ':''}${j.closed?'<span class="pill closed">Posting closed</span> ':''}<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a> · ${esc(j.company)}</h2>
-  <div class="meta"><span class="pill ${pillClass(areaOf(j))}">${esc(areaOf(j))}</span><span>${esc(s.work_setup)}</span><span>${esc(s.pay)}</span><span>${esc(s.level)}</span><span>Posted ${esc(j.posted||"?")}</span>${j.decided_at&&j.status!=="new"?`<span>${{picked:"Picked",applied:"Applied",interview:"Interview",skipped:"Skipped"}[j.status]||""} ${esc(new Date(j.decided_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</div></div>
-  <div class="body">${j.status!=="applied"&&j.status!=="interview"||rules[j.company]?companyNote(j):""}<p>${esc(s.summary)}</p>
+  <div class="meta"><span class="pill ${pillClass(areaOf(j))}">${esc(areaOf(j))}</span><span>${esc(s.work_setup)}</span><span>${esc(s.pay)}</span><span>${esc(s.level)}</span><span>Posted ${esc(j.posted||"?")}</span>${j.decided_at&&j.status!=="new"?`<span>${{picked:"Picked",applied:"Applied",interview:"Interview",rejected:"Closed",skipped:"Skipped"}[j.status]||""} ${esc(new Date(j.decided_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</div></div>
+  <div class="body">${!["applied","interview","rejected"].includes(j.status)||rules[j.company]?companyNote(j):""}<p>${esc(s.summary)}</p>
   <div class="cols"><div><h3>Why you fit</h3><ul>${s.why_fit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
   <div><h3>Gaps</h3><ul>${(s.gaps.length?s.gaps:["None noted"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
   <div class="btns">${acts}<a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(j.url)}" target="_blank" rel="noopener">Open posting</a><span class="st">${s.track.replace("_"," ")} · ${esc(s.verdict)}</span></div>
