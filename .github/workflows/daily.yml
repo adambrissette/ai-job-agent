@@ -21,8 +21,8 @@ jobs:
       - name: Check your profile is filled in
         id: ready
         run: |
-          if [ -f profile/settings.yaml ] && [ -f profile/master_profile.md ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
-          else echo "::notice::Skipping: add profile/settings.yaml and profile/master_profile.md first (see SETUP.md)."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -f profile/settings.yaml ] && ! grep -q "^name: Jordan Lee" profile/settings.yaml; then echo "ok=true" >> "$GITHUB_OUTPUT";
+          else echo "::notice::Skipping: fill in profile/settings.yaml and profile/master_profile.md first (README step 3)."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
         if: steps.ready.outputs.ok == 'true'
         with:

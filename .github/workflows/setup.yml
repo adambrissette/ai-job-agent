@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       test_with_example:
-        description: "Test run using the example profile (nothing is saved)"
+        description: "Developer test with the example person (nothing is saved). Leave unticked."
         type: boolean
         default: false
 
@@ -26,9 +26,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Use the example profile (test runs only)
         if: ${{ inputs.test_with_example }}
-        run: |
-          cp profile/settings.example.yaml profile/settings.yaml
-          cp profile/master_profile.example.md profile/master_profile.md
+        run: sed -i 's/^name: .*/name: Example Tester/' profile/settings.yaml
       - name: Plan the search with Claude and find each company's job board
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

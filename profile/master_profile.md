@@ -1,6 +1,7 @@
 # Master profile: Jordan Lee
 
-Copy this file to profile/master_profile.md and replace everything with your own details.
+REPLACE EVERYTHING IN THIS FILE WITH YOUR OWN DETAILS. (Tip: see the README for a prompt that
+turns your resume into this file in one step.)
 Write down EVERYTHING true about you that an application could use: jobs, projects, side businesses, tools,
 numbers, wins. The AI picks what fits each job. It may reword and reorder, but it will never add anything
 that is not written here, so the more you include, the better your tailored resumes get.

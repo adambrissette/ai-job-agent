@@ -1,5 +1,6 @@
-# Copy this file to profile/settings.yaml and fill it in.
+# YOUR SETTINGS. Replace the example person (Jordan Lee) with your own details.
 # Everything personal the agent uses lives here and in profile/master_profile.md.
+# The agent won't run until the name below is changed from Jordan Lee.
 
 # START HERE: describe the jobs you want, in your own words. The setup step uses this and your
 # master profile to choose which companies to watch and which roles to keep.
