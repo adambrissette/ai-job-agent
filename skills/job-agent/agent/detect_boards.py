@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+from agent.settings import HOME as ROOT
 UA = {"User-Agent": "job-agent/0.1"}
 
 URLS = {

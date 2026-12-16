@@ -1,0 +1,15 @@
+{
+  "name": "ai-job-agent",
+  "description": "AI Job Agent by Adam Brissette: a Claude skill that finds, scores and tailors job applications for you.",
+  "owner": {
+    "name": "Adam Brissette",
+    "url": "https://github.com/adambrissette"
+  },
+  "plugins": [
+    {
+      "name": "job-agent",
+      "source": "./",
+      "description": "A personal AI job agent: finds jobs that fit you across 100+ company job boards, scores them, and tailors your resume and application answers for the ones you pick."
+    }
+  ]
+}

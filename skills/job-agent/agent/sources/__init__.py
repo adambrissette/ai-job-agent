@@ -91,9 +91,9 @@ def lever(company):
 
 def amazon_queries():
     """Search Amazon for the role titles in config/search.yaml (the longer, more specific ones first)."""
-    from pathlib import Path
     import yaml
-    cfg = yaml.safe_load((Path(__file__).resolve().parents[2] / "config/search.yaml").read_text())
+    from agent.settings import HOME
+    cfg = yaml.safe_load((HOME / "config/search.yaml").read_text())
     titles = [t.strip() for t in cfg.get("title_include", []) if len(t.strip()) > 6]
     return sorted(set(titles), key=len, reverse=True)[:12]
 

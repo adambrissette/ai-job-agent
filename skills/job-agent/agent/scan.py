@@ -15,7 +15,7 @@ import yaml
 
 from agent.sources import FETCHERS
 
-ROOT = Path(__file__).resolve().parent.parent
+from agent.settings import HOME as ROOT
 DATA = ROOT / "data"
 
 

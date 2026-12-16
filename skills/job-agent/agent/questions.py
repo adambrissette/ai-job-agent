@@ -9,7 +9,7 @@ from pathlib import Path
 
 from agent.sources import get_json, strip_html
 
-ROOT = Path(__file__).resolve().parent.parent
+from agent.settings import HOME as ROOT
 MANUAL = ROOT / "data/questions"
 
 # Fields the form fills from your profile; no answer needs writing for these.

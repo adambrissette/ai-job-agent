@@ -4,7 +4,7 @@
 
 Shows screened jobs, lets you pick (tailor this), skip, or mark applied.
 Your decisions are saved in data/decisions.json, separate from data/jobs.json, so the daily
-GitHub run never overwrites them. The Sync button pulls new jobs and pushes your decisions.
+scan never overwrites them. Refresh reloads; in a git-synced folder it also pulls and pushes.
 """
 import json
 import subprocess
@@ -14,7 +14,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from agent.settings import HOME as ROOT
 JOBS = ROOT / "data/jobs.json"
 DECISIONS = ROOT / "data/decisions.json"
 TAILORED = ROOT / "data/tailored"
@@ -54,6 +54,8 @@ def sync():
     """Save your decisions to GitHub and download new jobs and tailored applications."""
     msgs = []
     gitdir = ROOT / ".git"
+    if not gitdir.exists():
+        return "Refreshed. (To tailor picked jobs, ask Claude: \"tailor my picked jobs\".)"
     if (gitdir / "rebase-merge").exists() or (gitdir / "rebase-apply").exists():
         msgs.append("Cleaning up an unfinished earlier sync. " + git("rebase", "--abort"))
     paths = [p for p in ("data/decisions.json", "data/tailored", "data/questions") if (ROOT / p).exists()]
@@ -215,7 +217,7 @@ pre{white-space:pre-wrap;background:var(--grey);padding:12px;border-radius:8px;m
   <input type="search" id="q" placeholder="Search company or role">
   <label class="chip"><input type="checkbox" id="showskip"> Show jobs the AI scored low</label>
   <span class="spacer"></span>
-  <button class="act" id="sync" type="button">Sync with GitHub</button>
+  <button class="act" id="sync" type="button">Refresh</button>
 </div>
 <div id="log"></div>
 <main id="list"></main>
@@ -255,7 +257,7 @@ function card(j){
   const b=(st,label,go)=>`<button class="act${go?" go":""}" data-id="${esc(j.id)}" data-st="${st}" type="button">${label}</button>`;
   let acts="";
   if(j.status==="new")acts=b("picked","Pick: tailor this",1)+b("skipped","Skip");
-  else if(j.status==="picked")acts=(j.tailored?`<button class="act" data-view="${esc(j.id)}" type="button">View resume and answers</button><a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="/files/${esc(j.file)}" target="_blank">Resume PDF</a>`:`<span class="st" style="margin:0">Tailoring on GitHub (about 3 min after you Sync). Click Sync again to download it.</span>`)+b("applied","Mark applied",1)+b("new","Undo");
+  else if(j.status==="picked")acts=(j.tailored?`<button class="act" data-view="${esc(j.id)}" type="button">View resume and answers</button><a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="/files/${esc(j.file)}" target="_blank">Resume PDF</a>`:`<span class="st" style="margin:0">Not tailored yet. Ask Claude: \"tailor my picked jobs\", then click Refresh.</span>`)+b("applied","Mark applied",1)+b("new","Undo");
   else if(j.status==="applied")acts=b("interview","Got an interview",1)+b("skipped","Rejected / closed")+b("picked","Undo");
   else acts=b("new","Move back to review");
   return `<article class="card"><div class="fit ${cls}"><b>${f}</b><span>fit</span></div>
@@ -266,7 +268,7 @@ function card(j){
   <div><h3>Gaps</h3><ul>${(s.gaps.length?s.gaps:["None noted"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
   <div class="btns">${acts}<a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(j.url)}" target="_blank" rel="noopener">Open posting</a><span class="st">${s.track.replace("_"," ")} · ${esc(s.verdict)}</span></div>
   ${j.status==="picked"?`<details class="qs"><summary>Questions on the form don't match? Paste them here</summary>
-    <p class="muted">Copy each question from the application form, one per line, then save. Your next Sync re-tailors this job with these exact questions (about 3 minutes, about $0.10).</p>
+    <p class="muted">Copy each question from the application form, one per line, then save. Then ask Claude to "tailor my picked jobs" and it rewrites the answers for these exact questions.</p>
     <textarea id="q_${esc(j.id)}" rows="6" placeholder="Why do you want to work here?&#10;Describe a time you…"></textarea>
     <div class="btns"><button class="act go" data-qsave="${esc(j.id)}" type="button">Save questions and re-tailor</button>
     <button class="act" data-retailor="${esc(j.id)}" type="button">Just re-tailor</button></div></details>`:""}
@@ -329,10 +331,10 @@ document.addEventListener("click",async e=>{
     if(t.dataset.qsave&&!text.trim()){alert("Paste at least one question first.");return}
     await fetch(t.dataset.qsave?"/api/questions":"/api/retailor",{method:"POST",body:JSON.stringify({id,text})});
     const j=jobs.find(x=>x.id===id);if(j)j.tailored=false;render();
-    $("log").textContent="Saved. Click Sync with GitHub to re-tailor it, then Sync again in about 3 minutes."}
+    $("log").textContent="Saved. Now ask Claude: \"tailor my picked jobs\", then click Refresh."}
   else if(t.id==="sync"){t.disabled=true;t.textContent="Syncing…";
     const r=await (await fetch("/api/sync",{method:"POST"})).json();
-    $("log").textContent=r.log;t.disabled=false;t.textContent="Sync with GitHub";load()}
+    $("log").textContent=r.log;t.disabled=false;t.textContent="Refresh";load()}
 });
 $("q").addEventListener("input",render);$("showskip").addEventListener("change",render);
 load();
@@ -341,8 +343,6 @@ load();
 
 
 def main():
-    print("Getting the latest jobs from GitHub…")
-    print(sync() or "Up to date.")
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://localhost:{PORT}"
     print(f"Dashboard running at {url}  (Ctrl+C to stop)")
