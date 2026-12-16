@@ -34,15 +34,17 @@ Built by [@adambrissette](https://github.com/adambrissette), a mechanical engine
 ## Chat edition: install (2 minutes)
 
 1. **Download** [`job-agent-chat.zip`](https://github.com/adambrissette/ai-job-agent/raw/main/dist/job-agent-chat.zip).
-   Don't unzip it.
-2. In Claude, open **Settings → Capabilities**. Turn on **Code execution and file creation** if it's off.
-   Under **Skills**, click **Upload skill** and choose the zip.
-   (If you don't see Skills, your plan or app version may not have it yet. Check Claude's help center for
-   "skills".)
-3. Create a **Project** called **Job search** (in the sidebar: Projects → New project), open it and start a chat.
-4. Say **"set up my job agent"** and drag in your resume. Claude interviews you and writes two files,
-   `master_profile.md` and `job_goals.md`. **Add both to the Project's files**, so every future chat in the
-   Project knows you.
+   **Don't unzip it.**
+2. In Claude, open **Settings** → **Plugins** → **Skills**, then click **Find and add more skills** at the bottom.
+3. Click **Add** → **Upload plugin**, drag in the `job-agent-chat.zip` you downloaded, and click **Upload**.
+   That's it: the skill is installed.
+4. Click **Try in chat** (or start any new chat) and say **"set up my job agent"**, then drag in your resume.
+   Claude interviews you about the jobs you want and builds your profile.
+
+**Optional, so Claude remembers you in future chats:** Claude gives you two files at the end of setup,
+`master_profile.md` and `job_goals.md`. Create a **Project** (sidebar → Projects → New project), add both
+files to it, and do your job chats inside that Project. Without a Project, just drag the two files into a new
+chat whenever you use the agent.
 
 **Then, any time:**
 - Paste a job link and say **"tailor my resume for this job"**: you get a one-page PDF and Word resume, answers
