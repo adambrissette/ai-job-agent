@@ -26,7 +26,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Use the example profile (test runs only)
         if: ${{ inputs.test_with_example }}
-        run: sed -i 's/^name: .*/name: Example Tester/' profile/settings.yaml
+        run: |
+          sed -i 's/^name: .*/name: Example Tester/' profile/settings.yaml
       - name: Plan the search with Claude and find each company's job board
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
