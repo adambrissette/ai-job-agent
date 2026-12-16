@@ -6,6 +6,7 @@ Your own AI job agent, running inside Claude. Tell it what jobs you want; it bui
 100+ company job boards, scores every posting against your background, and writes a tailored one-page
 resume plus answers to each job's **real** application questions for the jobs you pick.
 
+- **Two editions:** a chat edition anyone can use in normal Claude chat, and a full edition for Claude Code.
 - **No API keys, no accounts to set up, no coding.** Your Claude does the thinking; small helper scripts
   do the downloading and PDF-making.
 - **Nothing is ever submitted for you.** You review everything on a dashboard and apply yourself.
@@ -15,9 +16,46 @@ Built by [@adambrissette](https://github.com/adambrissette), a mechanical engine
 
 ---
 
-## Install (2 minutes)
+## Two editions
 
-You need **Claude Code**: it comes with a paid Claude plan (Pro or higher). Use it in the
+| | **Chat edition** | **Full edition (Claude Code)** |
+|---|---|---|
+| Works in | Normal Claude chat (claude.ai, desktop and mobile apps) | Claude Code (desktop app's Code tab, or a terminal) |
+| Setup | Upload one file. No installs. | One install line; Claude sets up the rest |
+| Builds your profile from your resume | ✅ | ✅ |
+| **Paste a job link → tailored resume (PDF + Word) and answers to the real application questions** | ✅ | ✅ |
+| Fit score and "should I apply?" | ✅ for each job you paste | ✅ for every job, automatically |
+| Finding jobs | A quick web search when you ask | Scans 100+ company job boards every time you ask, and logs what's new |
+| Dashboard and tracking | A tracker file in your Project | A full dashboard on your computer |
+| Best for | Anyone. Start here. | People who want the whole agent |
+
+---
+
+## Chat edition: install (2 minutes)
+
+1. **Download** [`job-agent-chat.zip`](https://github.com/adambrissette/ai-job-agent/raw/main/dist/job-agent-chat.zip).
+   Don't unzip it.
+2. In Claude, open **Settings → Capabilities**. Turn on **Code execution and file creation** if it's off.
+   Under **Skills**, click **Upload skill** and choose the zip.
+   (If you don't see Skills, your plan or app version may not have it yet. Check Claude's help center for
+   "skills".)
+3. Create a **Project** called **Job search** (in the sidebar: Projects → New project), open it and start a chat.
+4. Say **"set up my job agent"** and drag in your resume. Claude interviews you and writes two files,
+   `master_profile.md` and `job_goals.md`. **Add both to the Project's files**, so every future chat in the
+   Project knows you.
+
+**Then, any time:**
+- Paste a job link and say **"tailor my resume for this job"**: you get a one-page PDF and Word resume, answers
+  to the application's questions, a cover letter and a LinkedIn note.
+- **"Is this a good fit?"** with a link: fit score, what the job is, why you fit, your gaps.
+- **"Find me jobs"**: a quick search for fresh openings that match your goals.
+- **"I applied to X"**: updates your application tracker.
+
+---
+
+## Full edition (Claude Code): install (2 minutes)
+
+You need **Claude Code**: it comes with a paid Claude plan (Pro or Max). Use it in the
 [Claude desktop app](https://claude.ai/download) (open the **Code** tab) or in a terminal
 ([install guide](https://docs.claude.com/en/docs/claude-code/setup)).
 
@@ -42,9 +80,7 @@ git clone https://github.com/adambrissette/ai-job-agent.git
 cp -r ai-job-agent/skills/job-agent ~/.claude/skills/
 ```
 
----
-
-## Set up your job search (15 minutes)
+## Full edition: set up your job search (15 minutes)
 
 Say **"set up my job agent"**. Claude will:
 
@@ -57,7 +93,7 @@ Say **"set up my job agent"**. Claude will:
 
 Everything is saved in a folder on your computer called **`job-agent`** (in your home folder).
 
-## Every day
+## Full edition: every day
 
 | Say this | What happens |
 |---|---|
@@ -75,7 +111,7 @@ Everything is saved in a folder on your computer called **`job-agent`** (in your
   Apply on the company's site, then click **Mark applied**.
 - **Applied / Interviewing / Skipped:** track every application, newest first.
 
-## Good to know
+## Good to know (full edition)
 
 - **Job sources:** the public job boards companies use for their own careers pages (Ashby, Greenhouse,
   Lever), plus Amazon's job search. It doesn't use LinkedIn or Indeed and doesn't sign in anywhere. Big
@@ -95,11 +131,14 @@ Everything is saved in a folder on your computer called **`job-agent`** (in your
 ## What's inside
 
 ```
-skills/job-agent/
-  SKILL.md          instructions Claude follows
-  reference/        guides for setup, scoring and tailoring
-  agent/            helper scripts: scan, filter, job-board detection, form questions, PDFs, dashboard
-  templates/        starting profile files
+skills/job-agent/          full edition (Claude Code)
+  SKILL.md                 instructions Claude follows
+  reference/               guides for setup, scoring and tailoring
+  agent/                   helper scripts: scan, filter, job-board detection, form questions, PDFs, dashboard
+  templates/               starting profile files
+chat-edition/job-agent-chat/   chat edition (source of dist/job-agent-chat.zip)
+  SKILL.md
+  scripts/                 fetch a job link + its form questions; make the resume PDF and Word file
 ```
 
 ## License
