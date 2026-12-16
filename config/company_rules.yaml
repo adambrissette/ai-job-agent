@@ -1,0 +1,7 @@
+# Companies that cap how many applications you can send. The dashboard warns you on their jobs.
+# window_days: how far back to count; max: applications allowed in that window.
+# Add a company here whenever an application page says you've hit a limit.
+Ramp:
+  max: 2
+  window_days: 60
+  note: "Ramp allows 2 applications per 60 days (their form says per department; in practice it blocked consultant roles too)."

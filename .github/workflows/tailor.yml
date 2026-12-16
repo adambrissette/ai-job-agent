@@ -1,0 +1,44 @@
+name: Tailor picked jobs
+
+on:
+  push:
+    branches: [main]
+    paths: [data/decisions.json, data/questions/**, data/tailored/**]   # runs when you Sync picks or re-tailor requests
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Optional: a job id from data/jobs.json to tailor now"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tailor
+  cancel-in-progress: false
+
+jobs:
+  tailor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt playwright && python -m playwright install --with-deps chromium
+      - name: Tailor resumes and answers with Claude Opus
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TAILOR_JOB_ID: ${{ inputs.job_id }}
+        run: python -m agent.tailor
+      - name: Save results
+        run: |
+          git config user.name "job-agent bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/tailored
+          git diff --cached --quiet && exit 0
+          git commit -m "Tailored applications $(date -u +%F)"
+          git pull --rebase
+          git push

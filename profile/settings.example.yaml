@@ -1,0 +1,40 @@
+# Copy this file to profile/settings.yaml and fill it in.
+# Everything personal the agent uses lives here and in profile/master_profile.md.
+
+# START HERE: describe the jobs you want, in your own words. The setup step uses this and your
+# master profile to choose which companies to watch and which roles to keep.
+looking_for: |
+  Entry-level solutions engineer, implementation or customer success engineer roles at AI and software
+  companies. I'd love fintech or logistics tech. Remote in the US, or on-site in Chicago or New York.
+  Pay at least 75k USD. Open to stretch roles that ask for 2-3 years of experience.
+
+name: Jordan Lee
+contact: "555-010-0199 | jordan.lee@example.com | linkedin.com/in/jordanlee | Chicago, IL (open to relocation)"
+
+education:
+  school: Example State University
+  location: Chicago, IL
+  degree: Bachelor of Science, Industrial Engineering
+  dates: Sep 2021 – May 2025
+  details: "GPA 3.7 · Dean's List"
+
+# Where you live: used to label each job's location on the dashboard.
+location:
+  near_label: "Chicago area (<1 hr)"
+  near_keywords: [chicago, evanston, naperville, schaumburg, oak brook, "joliet"]
+  hub_city: New York            # another city you'd happily work in, shown as its own label
+  home_country: US
+  home_country_keywords: [united states, usa, " us", "remote - us"]
+
+# Guidance for the AI screener: what you want, how bold to be, what to boost or avoid.
+screening_notes: |
+  Looking for: solutions engineer, implementation, customer success engineer and technical consultant roles
+  at AI and software companies. Entry level or 0-2 years.
+  Happy to try stretch roles that ask for up to 4 years if they are customer-facing and technical.
+  Wrong field for me: pure software engineering, research, sales development, marketing.
+  Pay floor: 75k USD. US citizen, so no visa questions.
+
+# Guidance for tailoring resumes and answers.
+tailoring_notes: |
+  Work authorization: US citizen, no sponsorship needed.
+  Story to own: an industrial engineer who improves real processes and builds small tools with AI.

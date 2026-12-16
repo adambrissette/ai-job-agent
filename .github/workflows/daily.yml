@@ -1,0 +1,50 @@
+name: Daily job scan
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # every day around 5:17am Eastern
+  workflow_dispatch: {}      # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: First run only - set up your search from your goals and profile
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ ! -f config/companies.yaml ]; then python -m agent.setup_search; fi
+      - name: Scan job boards
+        run: python -m agent.scan
+      - name: Screen new jobs with Claude Haiku
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::No ANTHROPIC_API_KEY secret yet, skipping AI screening."
+          else
+            python -m agent.screen
+          fi
+      - name: Save results
+        run: |
+          git config user.name "job-agent bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/ config/
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily scan $(date -u +%F)"
+          git pull --rebase
+          git push
