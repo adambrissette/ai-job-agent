@@ -46,9 +46,15 @@ def check():
     except ImportError:
         line(False, f"Install packages: {sys.executable} -m pip install -r {CODE / 'requirements.txt'}")
     s = HOME / "profile/settings.yaml"
-    line(s.exists() and "Jordan Lee" not in s.read_text(encoding="utf-8"), f"Settings filled in ({s})")
+    try:
+        import yaml
+        name = (yaml.safe_load(s.read_text(encoding="utf-8")) or {}).get("name", "") if s.exists() else ""
+    except Exception:
+        name = ""
+    line(bool(name) and name.strip() != "Jordan Lee", f"Settings filled in ({s})")
     m = HOME / "profile/master_profile.md"
-    line(m.exists() and "Jordan Lee" not in m.read_text(encoding="utf-8"), f"Master profile filled in ({m})")
+    line(m.exists() and "# Master profile: Jordan Lee" not in m.read_text(encoding="utf-8"),
+         f"Master profile filled in ({m})")
     line((HOME / "config/search.yaml").exists(), "Search filters written (config/search.yaml)")
     line((HOME / "config/companies.yaml").exists(), "Company job boards found (config/companies.yaml)")
     from agent.render import _browser

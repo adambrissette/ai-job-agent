@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "job-agent",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A personal AI job agent: builds a job search from your goals and background, scans 100+ company job boards, scores every posting against your profile, and writes tailored one-page resumes and answers to each job's real application questions. Includes a local dashboard to pick and track applications.",
   "author": {
     "name": "Adam Brissette",
