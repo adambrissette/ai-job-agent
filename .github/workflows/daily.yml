@@ -18,19 +18,29 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Check your profile is filled in
+        id: ready
+        run: |
+          if [ -f profile/settings.yaml ] && [ -f profile/master_profile.md ]; then echo "ok=true" >> "$GITHUB_OUTPUT";
+          else echo "::notice::Skipping: add profile/settings.yaml and profile/master_profile.md first (see SETUP.md)."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.ready.outputs.ok == 'true'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.ready.outputs.ok == 'true'
       - name: First run only - set up your search from your goals and profile
+        if: steps.ready.outputs.ok == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           if [ ! -f config/companies.yaml ]; then python -m agent.setup_search; fi
       - name: Scan job boards
+        if: steps.ready.outputs.ok == 'true'
         run: python -m agent.scan
       - name: Screen new jobs with Claude Haiku
+        if: steps.ready.outputs.ok == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
@@ -40,6 +50,7 @@ jobs:
             python -m agent.screen
           fi
       - name: Save results
+        if: steps.ready.outputs.ok == 'true'
         run: |
           git config user.name "job-agent bot"
           git config user.email "actions@users.noreply.github.com"
