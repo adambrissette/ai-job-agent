@@ -106,6 +106,36 @@ def check(job, cfg):
     return None
 
 
+def dedupe(kept, prev, decided):
+    """Fold repeat postings (same company and title, different city or requisition) into one job.
+
+    The kept job is the one you already acted on or that was already screened, so its score and your
+    decision carry over; the others are listed under `also_at` with their location and link.
+    """
+    norm = lambda t: re.sub(r"\s+", " ", t.lower()).strip()
+    groups = {}
+    for j in kept:
+        groups.setdefault((j["company"], norm(j["title"])), []).append(j)
+    out, folded = [], 0
+    for group in groups.values():
+        if len(group) == 1:
+            out.append(group[0])
+            continue
+        def rank(j):
+            return (j["id"] not in decided, "screen" not in prev.get(j["id"], {}) and "screen" not in j,
+                    j["id"] not in prev, j.get("posted") or "9999", j["id"])
+        group.sort(key=rank)
+        main, rest = group[0], group[1:]
+        out += [o for o in rest if o["id"] in decided]          # postings you acted on stay as their own cards
+        rest = [o for o in rest if o["id"] not in decided]
+        if rest:
+            main["also_at"] = [{"id": o["id"], "location": o["location"], "area": o.get("area", ""),
+                                "url": o.get("url")} for o in rest]
+        out.append(main)
+        folded += len(rest)
+    return out, folded
+
+
 def log_run(day, info):
     """Add this run's results to data/runs/<day>.json (several runs in a day are merged)."""
     p = DATA / "runs" / f"{day}.json"
@@ -169,13 +199,16 @@ def main():
             for j in jobs:
                 seen.setdefault(j["id"], today)
 
-    # Jobs that were in the last scan but not this one
-    kept_ids = {j["id"] for j in kept}
     dec_p = DATA / "decisions.json"
     decided = json.loads(dec_p.read_text()) if dec_p.exists() else {}
+    kept, folded = dedupe(kept, prev, decided)
+    folded_ids = {o["id"] for j in kept for o in j.get("also_at", [])}
+
+    # Jobs that were in the last scan but not this one
+    kept_ids = {j["id"] for j in kept}
     removed = []
     for jid, old in prev.items():
-        if jid in kept_ids:
+        if jid in kept_ids or jid in folded_ids:     # still live (maybe folded into another posting)
             continue
         if old["company"] in failed:          # board didn't load today: keep the job, don't call it closed
             kept.append(old)
@@ -204,7 +237,7 @@ def main():
     new_today = len(new_ids)
     print(f"Scanned {len(companies)} companies, {total} postings.")
     print("Filter results:", ", ".join(f"{k}: {v}" for k, v in sorted(reasons.items(), key=lambda x: -x[1])))
-    print(f"{len(kept)} jobs passed ({new_today} first seen today) -> data/jobs.json")
+    print(f"{len(kept)} jobs passed ({new_today} first seen today, {folded} repeat postings folded in) -> data/jobs.json")
     for e in errors:
         print("ERROR", e)
 

@@ -194,6 +194,7 @@ main{padding:0 max(4vw,16px) 40px;display:grid;gap:12px;max-width:1100px}
 .btns .st{color:var(--soft);font-size:13px;margin-left:auto}
 .limit{margin:8px 0;padding:8px 12px;border-radius:8px;font-size:14px;background:var(--asoft);color:var(--amber)}
 .limit.at{background:var(--mag);color:#fff}
+.also a{color:inherit}
 .pill.new{background:var(--mag);color:#fff}
 .pill.closed{background:var(--grey);color:var(--soft);text-decoration:line-through}
 .card.day{grid-template-columns:minmax(0,1fr)}
@@ -252,6 +253,14 @@ function companyNote(j){
            :` ${esc(j.company)} allows ${r.max} per ${r.window_days} days: choose your best ones.`}
   return `<div class="limit${at?" at":""}">${txt}</div>`;
 }
+function alsoLine(j){
+  // Same job posted several times (other cities or extra requisitions): list each place once
+  const extra=j.also_at||[];if(!extra.length)return "";
+  const me=(j.location||"").split("|")[0].trim(),seen=new Set([me]),places=[];
+  extra.forEach(o=>{const l=(o.location||"").split("|")[0].trim();if(l&&!seen.has(l)){seen.add(l);places.push(`<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(l)}</a>`)}});
+  const n=extra.length+1;
+  return `<span class="also">Posted ${n} times${places.length?`, also in ${places.slice(0,6).join(", ")}${places.length>6?` and ${places.length-6} more`:""}`:" in the same place"}. Same job, so apply once.</span>`;
+}
 function card(j){
   const s=j.screen,f=s.fit,cls=f>=60?"hi":f>=45?"mid":"";
   const b=(st,label,go)=>`<button class="act${go?" go":""}" data-id="${esc(j.id)}" data-st="${st}" type="button">${label}</button>`;
@@ -264,7 +273,7 @@ function card(j){
   else acts=b("new","Move back to review");
   return `<article class="card"><div class="fit ${cls}"><b>${f}</b><span>fit</span></div>
   <div class="top"><h2>${isNew(j)?'<span class="pill new">New</span> ':''}${j.closed?'<span class="pill closed">Posting closed</span> ':''}<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a> · ${esc(j.company)}</h2>
-  <div class="meta"><span class="pill ${pillClass(areaOf(j))}">${esc(areaOf(j))}</span><span>${esc(s.work_setup)}</span><span>${esc(s.pay)}</span><span>${esc(s.level)}</span><span>Posted ${esc(j.posted||"?")}</span>${j.decided_at&&j.status!=="new"?`<span>${{picked:"Picked",applied:"Applied",interview:"Interview",rejected:"Closed",skipped:"Skipped"}[j.status]||""} ${esc(new Date(j.decided_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</div></div>
+  <div class="meta"><span class="pill ${pillClass(areaOf(j))}">${esc(areaOf(j))}</span><span>${esc(s.work_setup)}</span><span>${esc(s.pay)}</span><span>${esc(s.level)}</span><span>Posted ${esc(j.posted||"?")}</span>${alsoLine(j)}${j.decided_at&&j.status!=="new"?`<span>${{picked:"Picked",applied:"Applied",interview:"Interview",rejected:"Closed",skipped:"Skipped"}[j.status]||""} ${esc(new Date(j.decided_at).toLocaleDateString(undefined,{month:"short",day:"numeric"}))}</span>`:""}</div></div>
   <div class="body">${!["applied","interview","rejected"].includes(j.status)||rules[j.company]?companyNote(j):""}<p>${esc(s.summary)}</p>
   <div class="cols"><div><h3>Why you fit</h3><ul>${s.why_fit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
   <div><h3>Gaps</h3><ul>${(s.gaps.length?s.gaps:["None noted"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>
