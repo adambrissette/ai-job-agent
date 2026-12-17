@@ -261,15 +261,19 @@ function alsoLine(j){
   const n=extra.length+1;
   return `<span class="also">Posted ${n} times${places.length?`, also in ${places.slice(0,6).join(", ")}${places.length>6?` and ${places.length-6} more`:""}`:" in the same place"}. Same job, so apply once.</span>`;
 }
+function docs(j){
+  // The resume and answers you sent, kept with the job after you apply (handy before an interview)
+  return j.tailored?`<button class="act" data-view="${esc(j.id)}" type="button">View resume and answers</button><a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="/files/${esc(j.file)}" target="_blank">Resume PDF</a>`:"";
+}
 function card(j){
   const s=j.screen,f=s.fit,cls=f>=60?"hi":f>=45?"mid":"";
   const b=(st,label,go)=>`<button class="act${go?" go":""}" data-id="${esc(j.id)}" data-st="${st}" type="button">${label}</button>`;
   let acts="";
   if(j.status==="new")acts=b("picked","Pick: tailor this",1)+b("skipped","Skip");
   else if(j.status==="picked")acts=(j.tailored?`<button class="act" data-view="${esc(j.id)}" type="button">View resume and answers</button><a class="act" style="display:inline-flex;align-items:center;text-decoration:none" href="/files/${esc(j.file)}" target="_blank">Resume PDF</a>`:`<span class="st" style="margin:0">Not tailored yet. Ask Claude: \"tailor my picked jobs\", then click Refresh.</span>`)+b("applied","Mark applied",1)+b("new","Undo");
-  else if(j.status==="applied")acts=b("interview","Got an interview",1)+b("rejected","Rejected / closed")+b("picked","Undo");
-  else if(j.status==="interview")acts=b("rejected","Rejected / closed")+b("applied","Back to Applied");
-  else if(j.status==="rejected")acts=b("applied","Move back to Applied")+b("interview","Move to Interviewing");
+  else if(j.status==="applied")acts=docs(j)+b("interview","Got an interview",1)+b("rejected","Rejected / closed")+b("picked","Undo");
+  else if(j.status==="interview")acts=docs(j)+b("rejected","Rejected / closed")+b("applied","Back to Applied");
+  else if(j.status==="rejected")acts=docs(j)+b("applied","Move back to Applied")+b("interview","Move to Interviewing");
   else acts=b("new","Move back to review");
   return `<article class="card"><div class="fit ${cls}"><b>${f}</b><span>fit</span></div>
   <div class="top"><h2>${isNew(j)?'<span class="pill new">New</span> ':''}${j.closed?'<span class="pill closed">Posting closed</span> ':''}<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a> · ${esc(j.company)}</h2>
